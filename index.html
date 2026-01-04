@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Só Verdade 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0c29;
+            --purple-main: #6c5ce7;
+            --purple-light: #a29bfe;
+            --purple-glow: #8e44ad;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--white);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            width: 85%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(108, 92, 231, 0.2);
+        }
+
+        h1 {
+            color: var(--purple-light);
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--purple-main);
+        }
+
+        .activity-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 25px;
+            border-bottom: 4px solid var(--purple-main);
+        }
+
+        #category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--purple-light);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        #activity-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-fetch {
+            background: var(--purple-main);
+            color: white;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-fetch:active { transform: scale(0.95); }
+
+        .btn-translate {
+            background: transparent;
+            border: 1px solid var(--purple-light);
+            color: var(--purple-light);
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .loading {
+            opacity: 0.6;
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Só Verdade 💜</h1>
+        
+        <div class="activity-container" id="box">
+            <span id="category">Aguardando...</span>
+            <div id="activity-text">Clique no botão para buscar um conselho!</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-fetch" onclick="getActivity()" id="mainBtn">GERAR NOVO CONSELHO ✨</button>
+            <button class="btn-translate" onclick="translateText()" id="transBtn">Traduzir para Português 🇧🇷</button>
+        </div>
+    </div>
+
+    <script>
+        let currentActivity = "";
+
+        async function getActivity() {
+            const textElement = document.getElementById('activity-text');
+            const catElement = document.getElementById('category');
+            const mainBtn = document.getElementById('mainBtn');
+            const transBtn = document.getElementById('transBtn');
+
+            textElement.innerText = "Buscando conselho...";
+            catElement.innerText = "Conectando API...";
+            mainBtn.classList.add('loading');
+            transBtn.style.display = "none";
+
+            try {
+                // API Advice Slip com anti-cache
+                const response = await fetch('https://api.adviceslip.com/advice?ts=' + Date.now());
+                const data = await response.json();
+
+                currentActivity = data.slip.advice;
+
+                textElement.innerText = currentActivity;
+                catElement.innerText = "Categoria: Conselho";
+                transBtn.style.display = "block";
+
+            } catch (error) {
+                textElement.innerText = "O servidor está offline. Tente novamente!";
+                catElement.innerText = "Erro de conexão";
+            } finally {
+                mainBtn.classList.remove('loading');
+            }
+        }
+
+        function translateText() {
+            const url = `https://translate.google.com/?sl=en&tl=pt&text=${encodeURIComponent(currentActivity)}&op=translate`;
+            window.open(url, '_blank');
+        }
+    </script>
+
+</body>
+</html>
